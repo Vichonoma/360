@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eventos Alejandra 360</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Eventos Alejandra 360</h1>
+
+  <section id="menu">
+    <h2>Eventos</h2>
+    <div id="eventos" class="eventos"></div>
+    <input id="nuevo" placeholder="Nombre del evento nuevo">
+    <button id="crear">Crear evento</button>
+  </section>
+
+  <section id="vista-evento" hidden>
+    <button id="volver" class="secundario">← Eventos</button>
+    <h2 id="titulo-evento"></h2>
+    <div class="pestanas">
+      <button id="ver-originales">🎬 Originales</button>
+      <button id="ver-editados">✅ Editados</button>
+    </div>
+    <div id="zona-grabar">
+      <label>Nombre <input type="text" id="nombre" value="video test" maxlength="40"></label>
+      <label class="grabar">🎥 Grabar video
+        <input type="file" id="grabar" accept="video/*" capture="environment" hidden>
+      </label>
+      <details><summary>Subir un video ya grabado (opcional)</summary>
+        <input type="file" id="subir" accept="video/*">
+      </details>
+    </div>
+    <div id="zona-qr" hidden>
+      <button id="mostrar-qr">📱 QR de la carpeta</button>
+      <div id="carpeta-qr" hidden>
+        <img id="qr" alt="Código QR del evento">
+        <a id="enlace" target="_blank">Abrir galería</a>
+      </div>
+    </div>
+    <p id="estado"></p>
+    <div id="lista" class="cuadros"></div>
+  </section>
+
+  <dialog id="detalle">
+    <h2 id="titulo-video"></h2>
+    <video id="vista" controls playsinline></video>
+    
+    <div id="edicion">
+      <label>Marco <select id="marco"><option value="">Sin marco</option></select></label>
+      <label>Canción <select id="musica"><option value="">Sin canción (sonido original)</option></select></label>
+
+      <label>Duración (segundos) <input type="number" id="segundos" min="1" max="60" value="8"></label>
+      <label>Calidad
+        <select id="calidad">
+          <option value="baja">Baja (liviano)</option>
+          <option value="media">Media</option>
+          <option value="alta" selected>Alta</option>
+        </select>
+      </label>
+      <button id="editar">Editar</button>
+      <progress id="barra" max="100" value="0" hidden></progress>
+    </div>
+
+    <p id="aviso"></p>
+    <button id="rehacer">🎥 Volver a grabar</button>
+    <button id="borrar" class="peligro">🗑 Eliminar video</button>
+    <button id="cerrar" class="secundario">Salir</button>
+  </dialog>
+  <input type="file" id="regrabar" accept="video/*" capture="environment" hidden>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

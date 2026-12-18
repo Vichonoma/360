@@ -1,0 +1,40 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font-family: system-ui, sans-serif; font-size: 18px; background: #15111f; color: #fff; }
+main { max-width: 1000px; margin: 0 auto; padding: 12px; }
+#menu, .pestanas, #zona-grabar, #zona-qr { width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; }
+h1 { text-align: center; color: #ff9ccb; font-size: 1.5rem; }
+h2 { margin: 0; font-size: 1.2rem; }
+section, #zona-grabar, #zona-qr, #carpeta-qr, #edicion { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 6px; }
+input, select, button, .boton, .grabar { width: 100%; min-height: 54px; font-size: 1.1rem;
+  paddinpx; border-radius: 12px; border: none; }g: 12
+button, .boton, .grabar { background: #e83e8c; color: #fff; font-weight: bold; cursor: pointer;
+  text-align: center; justify-content: center; }
+.boton { display: block; text-decoration: none; }
+.secundario { background: #4a4160; }
+.peligro { background: #c62828; }
+button:disabled { opacity: 0.5; }
+a { color: #ff9ccb; text-align: center; }
+.pestanas, .eventos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* Cuadrícula tipo YouTube */
+.cuadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tarjeta { display: flex; flex-direction: column; gap: 4px; padding: 0 0 8px; overflow: hidden;
+  background: #221b31; font-size: 0.85rem; overflow-wrap: anywhere; min-width: 0; }
+.tarjeta video { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; pointer-events: none; }
+
+/* Video abierto */
+dialog { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; margin: 0;
+  border: none; padding: 12px; background: #15111f; color: #fff; }
+dialog[open] { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+dialog > * { width: 100%; max-width: 420px; margin: 0 auto; flex-shrink: 0; }
+#vista { height: 35vh; object-fit: contain; background: #000; }
+#qr { width: 240px; margin: 0 auto; }
+
+/* Galería del invitado */
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.galeria video { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: #000; }
+
+/*BARRA DE PROGRESO */
+progress { width: 100%; height: 16px; accent-color: #e83e8c; }
