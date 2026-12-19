@@ -4,25 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Eventos Alejandra 360</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<header class="barra">
+  <div class="marca">
+    <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-30 12 12)"/></svg></span>
+    <span>Eventos Alejandra 360</span>
+  </div>
+  <button id="salir" class="secundario" hidden>Cerrar sesión</button>
+</header>
 <main>
-  <h1>Eventos Alejandra 360</h1>
-  
-  <section id="acceso" hidden>
-    <h2>Entrar</h2>
-    <input type="password" id="clave" placeholder="Clave" autocomplete="current-password">
-    <button id="entrar">Entrar</button>
-    <p id="error-acceso"></p>
+  <section id="acceso" class="acceso" hidden>
+    <div class="ilustracion">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#c5b2ff" stroke-opacity=".28" transform="rotate(-30 200 150)">
+          <ellipse cx="200" cy="150" rx="190" ry="95"/><ellipse cx="200" cy="150" rx="160" ry="80"/>
+          <ellipse cx="200" cy="150" rx="130" ry="65"/><ellipse cx="200" cy="150" rx="100" ry="50"/>
+          <ellipse cx="200" cy="150" rx="70" ry="35"/>
+        </g>
+        <circle cx="330" cy="90" r="6" fill="#c5b2ff"/><circle cx="70" cy="215" r="4" fill="#85e6ba"/>
+      </svg>
+      <div><strong>360°</strong><span class="etiqueta">Cabina de video</span></div>
+    </div>
+    <div class="formulario-acceso">
+      <span class="etiqueta">Acceso privado</span>
+      <h1>Acceso</h1>
+      <p class="tenue">Ingresa la clave familiar para administrar tus eventos.</p>
+      <div class="campo">
+        <label for="clave">Clave</label>
+        <div class="con-ojo">
+          <input type="password" id="clave" autocomplete="current-password">
+          <button type="button" id="ojo" aria-label="Mostrar clave"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <button id="entrar">Entrar</button>
+      <p id="error-acceso"></p>
+    </div>
   </section>
 
   <section id="menu">
-    <h2>Eventos</h2>
+    <div class="encabezado">
+      <span class="etiqueta">Panel familiar</span>
+      <h1>Eventos</h1>
+      <p class="tenue">Crea un evento o abre uno para continuar.</p>
+    </div>
+    <div class="caja nuevo">
+      <label for="nuevo">Nuevo evento</label>
+      <div class="nuevo-fila">
+        <input id="nuevo" placeholder="Ej. Cumple de Valentina" maxlength="60">
+        <button id="crear">+ Crear evento</button>
+      </div>
+    </div>
+    <div class="fila-titulo"><h2>Tus eventos</h2><span id="contador" class="tenue"></span></div>
     <div id="eventos" class="eventos"></div>
-    <input id="nuevo" placeholder="Nombre del evento nuevo">
-    <button id="crear">Crear evento</button>
-    <button id="salir" class="secundario">Cerrar sesión</button>
   </section>
 
   <section id="vista-evento" hidden>
@@ -69,7 +105,13 @@
         </select>
       </label>
       <button id="editar">Editar</button>
-      <progress id="barra" max="100" value="0" hidden></progress>
+      <dialog id="espera">
+        <h2>Procesando video</h2>
+        <p class="tenue">Esto puede tardar un poco. No cierres la página.</p>
+        <progress id="barra" max="100" value="0"></progress>
+        <p id="porcentaje" class="porcentaje">0 %</p>
+        <button id="cancelar-edicion" class="secundario">Cancelar</button>
+      </dialog>
     </div>
 
     <p id="aviso"></p>

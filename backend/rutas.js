@@ -51,13 +51,22 @@ router.get('/opciones', (req, res) => {
   res.json({ marcos: fs.readdirSync(dirMarcos), musica: fs.readdirSync(dirMusica) });
 });
 
-router.get('/eventos', (req, res) => res.json(eventos()));
+router.get('/eventos', (req, res) => res.json(eventos().map((nombre) => {
+  const archivoNombre = path.join(carpeta, nombre, '.nombre');
+  return {
+    nombre,
+    titulo: fs.existsSync(archivoNombre) ? fs.readFileSync(archivoNombre, 'utf8') : nombre,
+    fecha: fs.statSync(path.join(carpeta, nombre)).birthtime,
+    videos: fs.readdirSync(originales(nombre)).length
+  };
+})));
 
 router.post('/eventos', (req, res) => {
   const evento = limpiar(req.body.nombre);
   if (!evento) return res.status(400).send('Escribe un nombre');
   fs.mkdirSync(originales(evento), { recursive: true });
   fs.mkdirSync(finalizados(evento), { recursive: true });
+  fs.writeFileSync(path.join(carpeta, evento, '.nombre'), String(req.body.nombre).trim().slice(0, 60));
   res.json({ evento });
 });
 
@@ -94,6 +103,8 @@ router.get('/eventos/:evento/videos/:archivo/progreso', (req, res) => {
   res.json({ porcentaje: progreso[clave] ?? 0 });
 });
 
+const procesos = {};   // ediciones en curso, para poder cancelarlas
+
 router.post('/eventos/:evento/videos/:archivo/editar', async (req, res) => {
   const { evento, archivo } = req.params;
   const { marco, musica } = req.body;
@@ -106,34 +117,57 @@ router.post('/eventos/:evento/videos/:archivo/editar', async (req, res) => {
     return res.status(400).send('Video, marco o canción no válidos');
   }
   const clave = `${evento}/${archivo}`;
+  const nombreBase = path.parse(archivo).name;
+  const temporal = path.join(carpeta, evento, `.tmp-${nombreBase}.mp4`);
   progreso[clave] = 0;
   try {
     await aplicarEfecto(
-      path.join(originales(evento), archivo ),
-      path.join(finalizados(evento), `${path.parse(archivo).name}.mp4`),
+      path.join(originales(evento), archivo),
+      temporal,
       marco && path.join(dirMarcos, marco),
       musica && path.join(dirMusica, musica),
       (porcentaje) => { progreso[clave] = porcentaje; },
-      { segundos, calidad }
+      { segundos, calidad, alIniciar: (p) => { procesos[clave] = p; } }
     );
+    fs.renameSync(temporal, path.join(finalizados(evento), `${nombreBase}.mp4`));
     res.json({ ok: true });
   } catch (error) {
+    const cancelado = procesos[clave]?.cancelado;
+    fs.rmSync(temporal, { force: true });
+    if (cancelado) return res.json({ cancelado: true });
     console.error(error);
     res.status(500).send('No se pudo procesar el video');
   } finally {
     delete progreso[clave];
+    delete procesos[clave];
   }
+});
+
+router.post('/eventos/:evento/videos/:archivo/cancelar', (req, res) => {
+  const proceso = procesos[`${req.params.evento}/${req.params.archivo}`];
+  if (!proceso) return res.status(404).send('No hay una edición en curso');
+  proceso.cancelado = true;
+  proceso.kill();
+  res.json({ ok: true });
 });
 
 router.delete('/eventos/:evento/videos/:archivo', (req, res) => {
   const { evento, archivo } = req.params;
   const editado = req.query.tipo === 'editado';
+  if (progreso[`${evento}/${archivo}`] !== undefined) {
+    return res.status(409).send('Espera a que termine la edición para eliminar');
+  }
   const dir = editado ? finalizados(evento) : originales(evento);
   const nombre = editado ? `${path.parse(archivo).name}.mp4` : archivo;
   if (!fs.readdirSync(dir).includes(nombre)) {
     return res.status(404).send('El video no existe');
   }
-  fs.rmSync(path.join(dir, nombre));
+    try {
+    fs.rmSync(path.join(dir, nombre));
+  } catch (error) {
+    console.error(error);
+    return res.status(500).send('No se pudo eliminar el video, intenta de nuevo');
+  }
   res.json({ ok: true });
 });
 

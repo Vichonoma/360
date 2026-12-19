@@ -42,25 +42,41 @@ const avisar = (texto) => {
 
 
 // ---------- Menú de eventos ----------
+const COLORES = ['#c5b2ff', '#85e6ba', '#f0c27a', '#ff7788'];
+const carpetaSvg = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const flecha = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>';
+const fechaCorta = (f) => new Date(f)
+  .toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })
+  .replace(/\./g, '').toUpperCase();
+
 async function mostrarMenu() {
   avisar('');
   $('vista-evento').hidden = true;
   $('menu').hidden = false;
+  $('salir').hidden = false;
   const eventos = await pedir('/eventos');
-  $('eventos').replaceChildren(...eventos.map((nombre) => {
+  $('contador').textContent = `${eventos.length} ${eventos.length === 1 ? 'evento' : 'eventos'}`;
+  $('eventos').replaceChildren(...eventos.map((e, i) => {
     const boton = document.createElement('button');
-    boton.textContent = `📁 ${nombre}`;
-    boton.onclick = () => abrirEvento(nombre);
+    boton.className = 'evento';
+    boton.innerHTML = `
+      <span class="arriba"><span class="icono" style="color:${COLORES[i % COLORES.length]}">${carpetaSvg}</span>${flecha}</span>
+      <strong class="nombre"></strong>
+      <small>${fechaCorta(e.fecha)}</small>
+      <small>${e.videos} ${e.videos === 1 ? 'video' : 'videos'}</small>`;
+    boton.querySelector('.nombre').textContent = e.titulo;
+    boton.onclick = () => abrirEvento(e.nombre, e.titulo);
     return boton;
   }));
 }
 
-async function abrirEvento(nombre) {
+async function abrirEvento(nombre, titulo = nombre) {
   eventoActual = nombre;
   avisar('');
   $('menu').hidden = true;
+  $('salir').hidden = true;
   $('vista-evento').hidden = false;
-  $('titulo-evento').textContent = nombre;
+  $('titulo-evento').textContent = titulo;
   $('lista').replaceChildren();
   await cambiarPestana('originales');
 }
@@ -104,38 +120,49 @@ function abrirVideo(v) {
 $('editar').onclick = async () => {
   const v = actual;
   let terminado = false;
-  $('editar').disabled = true;
   $('barra').value = 0;
-  $('barra').hidden = false;
-  avisar('Editando, espera...');
+  $('porcentaje').textContent = '0 %';
+  $('espera').showModal();
 
   const consulta = setInterval(async () => {
     try {
       const { porcentaje } = await pedir(`/eventos/${eventoActual}/videos/${v.archivo}/progreso`);
       if (terminado) return;
       $('barra').value = porcentaje;
-      avisar(`Editando... ${porcentaje}%`);
+      $('porcentaje').textContent = `${porcentaje} %`;
     } catch { /* se reintenta en la siguiente consulta */ }
   }, 700);
 
   try {
-    await pedir(`/eventos/${eventoActual}/videos/${v.archivo}/editar`,
+    const r = await pedir(`/eventos/${eventoActual}/videos/${v.archivo}/editar`,
       json({ marco: $('marco').value, musica: $('musica').value,
-      segundos: $('segundos').value, calidad: $('calidad').value }));
-    const videos = await cargarVideos();
-    if ($('detalle').open && actual === v) {
-      abrirVideo(videos.find((x) => x.archivo === v.archivo));
-    }
+        segundos: $('segundos').value, calidad: $('calidad').value }));
     terminado = true;
-    avisar(`${nombreDe(v.archivo)} listo`);
+    const videos = await cargarVideos();
+    if (r.cancelado) {
+      avisar('Edición cancelada');
+    } else {
+      if ($('detalle').open && actual === v) {
+        abrirVideo(videos.find((x) => x.archivo === v.archivo));
+      }
+      avisar(`${nombreDe(v.archivo)} listo`);
+    }
   } catch (error) {
     terminado = true;
     avisar(error.message);
   }
   clearInterval(consulta);
-  $('barra').hidden = true;
-  $('editar').disabled = false;
+  $('espera').close();
 };
+
+$('cancelar-edicion').onclick = async () => {
+  $('cancelar-edicion').disabled = true;
+  try {
+    await pedir(`/eventos/${eventoActual}/videos/${actual.archivo}/cancelar`, json({}));
+  } catch (error) { avisar(error.message); }
+  $('cancelar-edicion').disabled = false;
+};
+$('espera').oncancel = (e) => e.preventDefault();   // Esc no cierra la ventana
 
 $('borrar').onclick = async () => {
   if (!confirm('¿Estás seguro de eliminar este video? No se puede recuperar.')) return;
@@ -183,13 +210,13 @@ $('subir').onchange = (e) => guardar(e.target);
 $('regrabar').onchange = (e) => guardar(e.target, actual.archivo);
 
 $('crear').onclick = async () => {
+  const texto = $('nuevo').value.trim();
   try {
-    const { evento } = await pedir('/eventos', json({ nombre: $('nuevo').value }));
+    const { evento } = await pedir('/eventos', json({ nombre: texto }));
     $('nuevo').value = '';
-    await abrirEvento(evento);
+    await abrirEvento(evento, texto || evento);
   } catch (error) { alert(error.message); }
 };
-$('volver').onclick = mostrarMenu;
 
 $('mostrar-qr').onclick = async () => {
   const { link, qr } = await pedir(`/eventos/${eventoActual}/qr`);
@@ -201,6 +228,7 @@ $('mostrar-qr').onclick = async () => {
 function mostrarAcceso() {
   $('menu').hidden = true;
   $('vista-evento').hidden = true;
+  $('salir').hidden = true;
   $('detalle').close();
   $('acceso').hidden = false;
   $('clave').focus();
@@ -217,6 +245,11 @@ $('entrar').onclick = async () => {
 };
 $('clave').onkeydown = (e) => { if (e.key === 'Enter') $('entrar').click(); };
 $('salir').onclick = async () => { await pedir('/salir', json({})); mostrarAcceso(); };
+$('ojo').onclick = () => {
+  const oculto = $('clave').type === 'password';
+  $('clave').type = oculto ? 'text' : 'password';
+  $('ojo').setAttribute('aria-label', oculto ? 'Ocultar clave' : 'Mostrar clave');
+};
 
 async function iniciar() {
   try {

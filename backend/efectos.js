@@ -20,9 +20,10 @@ async function duracion(archivo) {
   return parseFloat(stdout) || 8;
 }
 
-function correr(args, total, alProgresar) {
+function correr(args, total, alProgresar, alIniciar) {
   return new Promise((ok, fallo) => {
     const p = spawn('ffmpeg', ['-progress', 'pipe:1', '-nostats', ...args]);
+    if (alIniciar) alIniciar(p);
     let texto = '', errores = '';
     p.stdout.on('data', (d) => {
       texto += d;
@@ -67,7 +68,7 @@ async function aplicarEfecto(entrada, salida, marco, musica, alProgresar, opcion
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', salida);
 
   const total = Math.min(segundos, await duracion(entrada)) * 3;   // el resultado dura el triple
-  await correr(args, total, alProgresar);
+  await correr(args, total, alProgresar, opciones.alIniciar);
 }
 
 module.exports = { aplicarEfecto };
