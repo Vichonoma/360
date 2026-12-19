@@ -19,9 +19,11 @@ $('ver-editados').onclick = () => cambiarPestana('editados');
 
 async function pedir(url, opciones) {
   const res = await fetch(url, opciones);
+  if (res.status === 401 && url !== '/entrar') { mostrarAcceso(); throw new Error('Necesitas la clave'); }
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
+
 const json = (datos) => ({
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
@@ -196,10 +198,33 @@ $('mostrar-qr').onclick = async () => {
   $('carpeta-qr').hidden = false;
 };
 
+function mostrarAcceso() {
+  $('menu').hidden = true;
+  $('vista-evento').hidden = true;
+  $('detalle').close();
+  $('acceso').hidden = false;
+  $('clave').focus();
+}
+
+$('entrar').onclick = async () => {
+  try {
+    await pedir('/entrar', json({ clave: $('clave').value }));
+    $('clave').value = '';
+    $('error-acceso').textContent = '';
+    $('acceso').hidden = true;
+    await iniciar();
+  } catch (error) { $('error-acceso').textContent = error.message; }
+};
+$('clave').onkeydown = (e) => { if (e.key === 'Enter') $('entrar').click(); };
+$('salir').onclick = async () => { await pedir('/salir', json({})); mostrarAcceso(); };
+
 async function iniciar() {
-  const datos = await pedir('/opciones');
-  datos.marcos.forEach((n) => $('marco').add(new Option(n, n)));
-  datos.musica.forEach((n) => $('musica').add(new Option(n, n)));
-  await mostrarMenu();
+  try {
+    const datos = await pedir('/opciones');
+    for (const [id, lista] of [['marco', datos.marcos], ['musica', datos.musica]]) {
+      $(id).replaceChildren($(id).options[0], ...lista.map((n) => new Option(n, n)));
+    }
+    await mostrarMenu();
+  } catch (error) { console.error(error); }   // sin clave, ya se muestra el acceso
 }
 iniciar();

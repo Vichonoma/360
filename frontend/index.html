@@ -9,12 +9,20 @@
 <body>
 <main>
   <h1>Eventos Alejandra 360</h1>
+  
+  <section id="acceso" hidden>
+    <h2>Entrar</h2>
+    <input type="password" id="clave" placeholder="Clave" autocomplete="current-password">
+    <button id="entrar">Entrar</button>
+    <p id="error-acceso"></p>
+  </section>
 
   <section id="menu">
     <h2>Eventos</h2>
     <div id="eventos" class="eventos"></div>
     <input id="nuevo" placeholder="Nombre del evento nuevo">
     <button id="crear">Crear evento</button>
+    <button id="salir" class="secundario">Cerrar sesión</button>
   </section>
 
   <section id="vista-evento" hidden>

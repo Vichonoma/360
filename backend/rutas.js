@@ -6,10 +6,10 @@ const crypto = require('crypto');
 const fs = require('fs');
 const { PORT, HOST, carpeta } = require('./config');
 const { aplicarEfecto } = require('./efectos');
-
+const { protegido } = require('./auth');
 const router = express.Router();
 router.use(express.json());
-
+router.use(protegido);
 const dirMarcos = path.join(__dirname, 'recursos', 'marcos');
 const dirMusica = path.join(__dirname, 'recursos', 'musica');
 

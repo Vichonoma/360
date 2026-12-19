@@ -12,7 +12,7 @@ input, select, button, .boton, .grabar { width: 100%; min-height: 54px; font-siz
 button, .boton, .grabar { background: #e83e8c; color: #fff; font-weight: bold; cursor: pointer;
   text-align: center; justify-content: center; }
 .boton { display: block; text-decoration: none; }
-.secundario { background: #4a4160; }
+.secundario { background: transparent; color: #ff9ccb; border: 2px solid #ff9ccb; }
 .peligro { background: #c62828; }
 button:disabled { opacity: 0.5; }
 a { color: #ff9ccb; text-align: center; }
